@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes App - CRUD API Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --border: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 600;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Form Styling */
+        .note-form {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            margin-bottom: 3rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .note-form:focus-within {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        input, textarea {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            padding: 0.8rem 1rem;
+            border-radius: 0.5rem;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            cursor: pointer;
+            padding: 0.8rem 2rem;
+            border-radius: 0.5rem;
+            border: none;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Notes List */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .note-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            position: relative;
+            animation: fadeInUp 0.5s ease-out backwards;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .note-card h3 {
+            margin-bottom: 0.5rem;
+            font-size: 1.25rem;
+        }
+
+        .note-card p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            border-radius: 0.4rem;
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .btn-icon:hover {
+            background: var(--border);
+            color: var(--text-main);
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Loading Spinner */
+        .loader {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Notes Manager</h1>
+            <p class="subtitle">Experience basic CRUD operations with style</p>
+        </header>
+
+        <section class="note-form-container">
+            <div class="note-form">
+                <input type="hidden" id="note-id">
+                <div class="input-group">
+                    <label for="note-title">Title</label>
+                    <input type="text" id="note-title" placeholder="What's the topic?">
+                </div>
+                <div class="input-group">
+                    <label for="note-content">Content</label>
+                    <textarea id="note-content" rows="4" placeholder="Deep dive into your thoughts..."></textarea>
+                </div>
+                <button id="save-btn" class="btn-primary">
+                    <span id="btn-text">Add Note</span>
+                    <div class="loader" id="btn-loader"></div>
+                </button>
+                <button id="cancel-btn" style="display:none; margin-top: 0.5rem; width:100%; background: transparent; color: var(--text-muted); border: 1px solid var(--border);">Cancel Edit</button>
+            </div>
+        </section>
+
+        <section class="notes-container">
+            <div id="notes-grid" class="notes-grid">
+                <!-- Notes will be injected here -->
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const notesGrid = document.getElementById('notes-grid');
+        const noteForm = document.querySelector('.note-form');
+        const titleInput = document.getElementById('note-title');
+        const contentInput = document.getElementById('note-content');
+        const idInput = document.getElementById('note-id');
+        const saveBtn = document.getElementById('save-btn');
+        const btnText = document.getElementById('btn-text');
+        const btnLoader = document.getElementById('btn-loader');
+        const cancelBtn = document.getElementById('cancel-btn');
+
+        let isEditing = false;
+
+        async function fetchNotes() {
+            try {
+                const response = await fetch('/notes');
+                const notes = await response.json();
+                renderNotes(notes);
+            } catch (error) {
+                console.error('Error fetching notes:', error);
+            }
+        }
+
+        function renderNotes(notes) {
+            notesGrid.innerHTML = '';
+            notes.forEach((note, index) => {
+                const card = document.createElement('div');
+                card.className = 'note-card';
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.innerHTML = `
+                    <div>
+                        <h3>${note.title}</h3>
+                        <p>${note.content}</p>
+                    </div>
+                    <div class="note-actions">
+                        <button class="btn-icon btn-edit" onclick="editNote(${note.id}, '${note.title.replace(/'/g, "\\'")}', '${note.content.replace(/'/g, "\\'")}')">
+                            Edit
+                        </button>
+                        <button class="btn-icon btn-delete" onclick="deleteNote(${note.id})">
+                            Delete
+                        </button>
+                    </div>
+                `;
+                notesGrid.appendChild(card);
+            });
+        }
+
+        async function saveNote() {
+            const title = titleInput.value;
+            const content = contentInput.value;
+            const id = idInput.value;
+
+            if (!title || !content) {
+                alert('Please fill in both title and content');
+                return;
+            }
+
+            setLoading(true);
+
+            const method = isEditing ? 'PUT' : 'POST';
+            const url = isEditing ? `/notes/${id}` : '/notes';
+
+            try {
+                const response = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, content })
+                });
+
+                if (response.ok) {
+                    titleInput.value = '';
+                    contentInput.value = '';
+                    idInput.value = '';
+                    isEditing = false;
+                    btnText.textContent = 'Add Note';
+                    cancelBtn.style.display = 'none';
+                    await fetchNotes();
+                }
+            } catch (error) {
+                console.error('Error saving note:', error);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function deleteNote(id) {
+            if (!confirm('Are you sure you want to delete this note?')) return;
+
+            try {
+                const response = await fetch(`/notes/${id}`, { method: 'DELETE' });
+                if (response.ok) {
+                    await fetchNotes();
+                }
+            } catch (error) {
+                console.error('Error deleting note:', error);
+            }
+        }
+
+        function editNote(id, title, content) {
+            isEditing = true;
+            idInput.value = id;
+            titleInput.value = title;
+            contentInput.value = content;
+            btnText.textContent = 'Update Note';
+            cancelBtn.style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        cancelBtn.onclick = () => {
+            isEditing = false;
+            idInput.value = '';
+            titleInput.value = '';
+            contentInput.value = '';
+            btnText.textContent = 'Add Note';
+            cancelBtn.style.display = 'none';
+        };
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                btnText.style.display = 'none';
+                btnLoader.style.display = 'block';
+                saveBtn.disabled = true;
+            } else {
+                btnText.style.display = 'block';
+                btnLoader.style.display = 'none';
+                saveBtn.disabled = false;
+            }
+        }
+
+        saveBtn.addEventListener('click', saveNote);
+
+        // Initial fetch
+        fetchNotes();
+    </script>
+</body>
+</html>

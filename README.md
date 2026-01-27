@@ -1,45 +1,95 @@
-**Edit a file, create a new file, and clone from Bitbucket in under 2 minutes**
+# Notes App - Basic CRUD API
 
-When you're done, you can delete the content in this README and update the file with details for others getting started with your repository.
+A simple, modern, and high-performance Notes application built with **Node.js**, **Express**, and **Vanilla JS**. This project demonstrates basic CRUD (Create, Read, Update, Delete) operations using an in-memory data store.
 
-*We recommend that you open this README in another tab as you perform the tasks below. You can [watch our video](https://youtu.be/0ocf7u76WSo) for a full demo of all the steps in this tutorial. Open the video in a new tab to avoid leaving Bitbucket.*
+## Features
+- **Create**: Add new notes with a title and content.
+- **Read**: View all existing notes in a clean grid layout.
+- **Update**: Modify existing notes with a smooth editing experience.
+- **Delete**: Remove notes with a single click.
+- **Premium UI**: Dark mode, smooth transitions, and responsive design.
 
----
+## Tech Stack
+- **Backend**: Node.js & Express
+- **Frontend**: Vanilla HTML5, CSS3, and Javascript
+- **Styling**: Modern CSS with CSS Variables and Google Fonts (Outfit)
+- **API**: RESTful architecture
 
-## Edit a file
+## Prerequisites
+- **Node.js** (v14 or higher recommended)
+- **npm** (comes with Node.js)
 
-You’ll start by editing this README file to learn how to edit a file in Bitbucket.
+## Getting Started
 
-1. Click **Source** on the left side.
-2. Click the README.md link from the list of files.
-3. Click the **Edit** button.
-4. Delete the following text: *Delete this line to make a change to the README from Bitbucket.*
-5. After making your change, click **Commit** and then **Commit** again in the dialog. The commit page will open and you’ll see the change you just made.
-6. Go back to the **Source** page.
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
 
----
+2. **Start the server**:
+   ```bash
+   npm start
+   ```
+   *Note: If `npm start` is not defined, you can run `node index.js`.*
 
-## Create a file
+3. **Access the application**:
+   Open your browser and navigate to `http://localhost:3000`.
 
-Next, you’ll add a new file to this repository.
+## Running Tests
+This project includes a comprehensive suite of unit tests using **Mocha**, **Chai**, and **Supertest**.
 
-1. Click the **New file** button at the top of the **Source** page.
-2. Give the file a filename of **contributors.txt**.
-3. Enter your name in the empty file space.
-4. Click **Commit** and then **Commit** again in the dialog.
-5. Go back to the **Source** page.
+To run the tests, use:
+```bash
+npm test
+```
 
-Before you move on, go ahead and explore the repository. You've already seen the **Source** page, but check out the **Commits**, **Branches**, and **Settings** pages.
 
----
+## API Endpoints
 
-## Clone a repository
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/notes` | Retrieve all notes |
+| `GET` | `/notes/:id` | Retrieve a specific note by ID |
+| `POST` | `/notes` | Create a new note |
+| `PUT` | `/notes/:id` | Update an existing note |
+| `DELETE` | `/notes/:id` | Delete a note |
 
-Use these steps to clone from SourceTree, our client for using the repository command-line free. Cloning allows you to work on your files locally. If you don't yet have SourceTree, [download and install first](https://www.sourcetreeapp.com/). If you prefer to clone from the command line, see [Clone a repository](https://confluence.atlassian.com/x/4whODQ).
+## Project Structure
+- `index.js`: Main Express server and API implementation.
+- `public/`: Contains the frontend assets.
+  - `index.html`: The monolithic frontend file (Styles + Markup + Logic).
+- `package.json`: Project metadata and dependencies.
 
-1. You’ll see the clone button under the **Source** heading. Click that button.
-2. Now click **Check out in SourceTree**. You may need to create a SourceTree account or log in.
-3. When you see the **Clone New** dialog in SourceTree, update the destination path and name if you’d like to and then click **Clone**.
-4. Open the directory you just created to see your repository’s files.
+## Design Aesthetics
+- **Color Palette**: Sleek dark mode using Slate and Indigo.
+- **Typography**: Utilizing the "Outfit" font for a clean, professional look.
+- **Interactions**: Subtle hover effects and grid animations for a premium feel.
 
-Now that you're more familiar with your Bitbucket repository, go ahead and add a new file locally. You can [push your change back to Bitbucket with SourceTree](https://confluence.atlassian.com/x/iqyBMg), or you can [add, commit,](https://confluence.atlassian.com/x/8QhODQ) and [push from the command line](https://confluence.atlassian.com/x/NQ0zDQ).
+## AWS Deployment Guide
+
+To host this application on AWS and access it via a custom DNS, follow these steps:
+
+### 1. Architecture Overview
+The application is deployed within a VPC, utilizing an Application Load Balancer to distribute traffic across EC2 instances in an Auto Scaling Group.
+
+![AWS Architecture Diagram](./aws_architecture_diagram.png)
+
+### 2. Infrastructure Setup
+- **VPC & Subnets**: Create a VPC with public subnets for the Load Balancer and private subnets for the EC2 instances.
+- **EC2 Instances**: Launch EC2 instances with Node.js installed. Use a User Data script to clone the repository and run `npm start`.
+- **Target Group**: Create a target group that includes your EC2 instances on port 3000.
+- **Application Load Balancer (ALB)**: Create an ALB in the public subnets and route traffic from port 80 (HTTP) or 443 (HTTPS) to the target group.
+
+### 3. DNS Configuration (Route 53)
+1. **Purchase/Register Domain**: Use AWS Route 53 to register a domain (e.g., `mynotesapp.com`).
+2. **Create Alias Record**: In the Route 53 Hosted Zone, create a new record:
+   - **Record Name**: `notes.mynotesapp.com` (or leave blank for root).
+   - **Record Type**: `A - Alias to Application/Classic Load Balancer`.
+   - **Value**: Select the region and the ALB created in Step 2.
+
+### 4. SSL/TLS (Optional but Recommended)
+1. **Request Certificate**: Use **AWS Certificate Manager (ACM)** to request a free public certificate for your domain.
+2. **Update ALB Listener**: Add a listener on port 443 (HTTPS) to your ALB and attach the ACM certificate. Ensure port 80 redirects to 443.
+
+### 5. Deployment Automation (CI/CD)
+Use **AWS CodePipeline** and **AWS CodeDeploy** to automatically push changes from your repository to the EC2 instances whenever you commit code.
